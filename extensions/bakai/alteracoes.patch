@@ -1,5 +1,5 @@
 diff --git a/src/pt/bakai/build.gradle.kts b/src/pt/bakai/build.gradle.kts
-index 8d1bf6ff..544d5430 100644
+index 8d1bf6ff..00b4c5b6 100644
 --- a/src/pt/bakai/build.gradle.kts
 +++ b/src/pt/bakai/build.gradle.kts
 @@ -6,10 +6,12 @@ plugins {
@@ -8,7 +8,7 @@ index 8d1bf6ff..544d5430 100644
      name = "Bakai"
 -    versionCode = 5
 +    pkgName = "pt.bakaiteste"
-+    versionCode = 7
++    versionCode = 9
      contentWarning = ContentWarning.NSFW
  
      source {
@@ -17,10 +17,116 @@ index 8d1bf6ff..544d5430 100644
          baseUrl = "https://bakai.org"
      }
 diff --git a/src/pt/bakai/src/eu/kanade/tachiyomi/extension/pt/bakai/Bakai.kt b/src/pt/bakai/src/eu/kanade/tachiyomi/extension/pt/bakai/Bakai.kt
-index e0bded77..3f4f3f71 100644
+index e0bded77..a4a0c442 100644
 --- a/src/pt/bakai/src/eu/kanade/tachiyomi/extension/pt/bakai/Bakai.kt
 +++ b/src/pt/bakai/src/eu/kanade/tachiyomi/extension/pt/bakai/Bakai.kt
-@@ -143,10 +143,7 @@ abstract class Bakai : KeiSource() {
+@@ -1,5 +1,6 @@
+ package eu.kanade.tachiyomi.extension.pt.bakai
+ 
++import eu.kanade.tachiyomi.source.model.Filter
+ import eu.kanade.tachiyomi.source.model.FilterList
+ import keiyoushi.annotation.Source
+ import keiyoushi.network.Fetch
+@@ -13,6 +14,8 @@ import keiyoushi.source.model.SMangaUpdate
+ import keiyoushi.source.model.UpdateStrategy
+ import keiyoushi.utils.asJsoup
+ import keiyoushi.utils.tryParse
++import kotlinx.serialization.json.JsonElement
++import okhttp3.HttpUrl
+ import okhttp3.HttpUrl.Companion.toHttpUrl
+ import org.jsoup.nodes.Document
+ import kotlin.time.Instant
+@@ -61,11 +64,78 @@ abstract class Bakai : KeiSource() {
+ 
+     // =============================== Search ===============================
+ 
++    private class Catalog : Filter.Select<String>("Lista", arrayOf("Busca do site", "Lançamentos", "Mais lidos da semana"))
++    private class Exact : Filter.CheckBox("Título exato")
++    private class Exclude : Filter.Text("Excluir do título (separe por vírgulas)")
++    private class Tag(name: String) : Filter.CheckBox(name)
++    private class Tags(label: String, names: String) : Filter.Group<Tag>(label, names.split("|").map(::Tag))
++    private class OtherTags : Filter.Text("Outras tags (separe por vírgulas)")
++
++    override fun getFilterList(data: JsonElement?) = FilterList(
++        Catalog(),
++        Filter.Header("Com tags, a busca usa o site e aceita qualquer uma das marcadas."),
++        Tags("Gêneros e temas", "Angelical|Comédia|Cosplay|Demônios|Elfos|Fantasma|Gyaru|Horror|Luta|Monstros|Orc|Romance|Succubus|Tomboy|Tomgirl|Troca de corpo|Tsundere|Vampiros|Yandere|Yaoi|Yuri|Zumbi"),
++        Tags("Tipo", "3D|Comic|Doujin|H-Mangá|Manhwa|One-shot"),
++        Tags("Cor", "Colorido|Preto e Branco"),
++        Tags("Mais tags", "Bara|Bebida|Biquíni|Bronzeado|Cross-Dressing|DILF|Empregada|Enfermeira|Femboy|Furry|Freira|Garçonete|Garota Monstro|Kimono|Lingerie|Maiô|Meia-Calça|MILF|Mudança de Sexo|Musculosa|Óculos|Primeira Vez|Professor(a)|Traição"),
++        OtherTags(),
++        Filter.Header("Filtros de título valem por página de resultados."),
++        Exact(),
++        Exclude(),
++    )
++
++    override suspend fun getMangaByUrl(url: HttpUrl): SManga? {
++        val slug = url.pathSegments.getOrNull(1) ?: return null
++        if (url.host !in setOf("bakai.org", "www.bakai.org") || url.pathSegments.first() != "hentai" ||
++            slug.isBlank() || url.pathSegments.drop(2).any { it.isNotEmpty() }
++        ) {
++            return null
++        }
++        val target = baseUrl.toHttpUrl().newBuilder().addPathSegment("hentai").addPathSegment(slug).addPathSegment("").build()
++        val document = client.get(target, Fetch.DOCUMENT).asJsoup()
++        val heading = document.selectFirst("h1")?.text() ?: return null
++        return SManga.create().apply {
++            setUrlWithoutDomain(target.toString())
++            title = heading
++            thumbnailUrl = document.selectFirst(".mangaInfoBox__cover img")?.attr("abs:src")
++        }
++    }
++
+     override suspend fun getSearchMangaList(page: Int, query: String, filters: FilterList): MangasPage {
++        val catalog = filters.filterIsInstance<Catalog>().firstOrNull()?.state ?: 0
++        val exact = filters.filterIsInstance<Exact>().firstOrNull()?.state == true
++        val excluded = filters.filterIsInstance<Exclude>().firstOrNull()?.state.orEmpty()
++        val term = query.trim()
++        val selected = filters.filterIsInstance<Tags>().flatMap { group ->
++            group.state.filter { it.state }.map { it.name }
++        }
++        val custom = filters.filterIsInstance<OtherTags>().firstOrNull()?.state.orEmpty()
++        val tags = (selected + custom.split(',')).map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }
++        val result = when {
++            tags.isNotEmpty() -> searchSite(page, term, tags)
++            catalog == 2 -> getPopularMangaList(page)
++            catalog == 1 || term.isEmpty() -> getLatestMangaList(page)
++            else -> searchSite(page, term)
++        }
++        return result.copy(
++            mangas = result.mangas.filter {
++                matchesTitle(it.title, term, exact, excluded, catalog != 0 && tags.isEmpty())
++            },
++        )
++    }
++
++    private suspend fun searchSite(page: Int, query: String, tags: List<String> = emptyList()): MangasPage {
+         val url = "$baseUrl/search/".toHttpUrl().newBuilder()
+-            .addQueryParameter("q", query)
++            .apply {
++                if (query.isNotEmpty()) addQueryParameter("q", query)
++                if (tags.isEmpty()) {
++                    addQueryParameter("quick", "1")
++                } else {
++                    addQueryParameter("tags", tags.joinToString(","))
++                    if (query.isNotEmpty()) addQueryParameter("eitherTermsOrTags", "and")
++                }
++            }
+             .addQueryParameter("page", page.toString())
+-            .addQueryParameter("quick", "1")
+             .addQueryParameter("type", "cms_records1")
+             .addQueryParameter("search_and_or", "and")
+             .addQueryParameter("sortby", "relevancy")
+@@ -74,7 +144,7 @@ abstract class Bakai : KeiSource() {
+         val response = client.get(url, Fetch.DOCUMENT, ensureSuccess = false)
+         if (response.code == 429) {
+             response.close()
+-            throw Exception("Wait 1 second before retrying or login to speed up")
++            throw Exception("O Bakai limitou as buscas. Aguarde alguns segundos e tente novamente.")
+         }
+         val document = response.asJsoup()
+ 
+@@ -143,10 +213,7 @@ abstract class Bakai : KeiSource() {
      override suspend fun getPageList(chapter: SChapter): List<Page> {
          val document = client.get(getChapterUrl(chapter), Fetch.DOCUMENT).asJsoup()
  
@@ -32,3 +138,32 @@ index e0bded77..3f4f3f71 100644
              val url = img.attr("abs:data-src").ifEmpty { img.attr("abs:src") }
              Page(i, imageUrl = url)
          }
+diff --git a/src/pt/bakai/src/eu/kanade/tachiyomi/extension/pt/bakai/TitleFilter.kt b/src/pt/bakai/src/eu/kanade/tachiyomi/extension/pt/bakai/TitleFilter.kt
+new file mode 100644
+index 00000000..f9760d3c
+--- /dev/null
++++ b/src/pt/bakai/src/eu/kanade/tachiyomi/extension/pt/bakai/TitleFilter.kt
+@@ -0,0 +1,23 @@
++package eu.kanade.tachiyomi.extension.pt.bakai
++
++import java.text.Normalizer
++import java.util.Locale
++
++private val marks = Regex("\\p{M}+")
++private val spaces = Regex("\\s+")
++
++private fun String.normalized() = Normalizer.normalize(trim().lowercase(Locale.ROOT), Normalizer.Form.NFD)
++    .replace(marks, "")
++    .replace(spaces, " ")
++
++internal fun matchesTitle(title: String, query: String, exact: Boolean, excluded: String, local: Boolean): Boolean {
++    val text = title.normalized()
++    val term = query.normalized()
++    if (excluded.split(',').any { it.isNotBlank() && it.normalized() in text }) return false
++    return when {
++        term.isEmpty() -> true
++        exact -> text == term
++        local -> term.split(' ').all { it in text }
++        else -> true
++    }
++}
