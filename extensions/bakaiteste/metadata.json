@@ -1,0 +1,14 @@
+{
+  "name": "Bakai Teste",
+  "packageName": "eu.kanade.tachiyomi.extension.pt.bakaiteste",
+  "extensionLib": "1.6",
+  "versionCode": "106006",
+  "versionName": "1.6.6",
+  "contentWarning": "CONTENT_WARNING_NSFW",
+  "sources": [{
+    "id": "5805600590105902426",
+    "name": "Bakai Teste",
+    "language": "pt-BR",
+    "homeUrl": "https://bakai.org"
+  }]
+}
