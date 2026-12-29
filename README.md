@@ -15,8 +15,9 @@ https://raw.githubusercontent.com/Erediin/9s-Extensions/main/index.json
 | Fonte | Idioma | Conteúdo | Versão |
 | --- | --- | --- | --- |
 | [Bakai](extensions/bakai/bakai-1.6.9.apk) | Português do Brasil | Adulto | 1.6.9 |
+| [Hanami Heaven (9s)](extensions/hanami/hanami-1.6.77.apk) | Português do Brasil | Adulto | 1.6.77 |
 
-A versão 1.6.9 está em teste. Abra os filtros para escolher gêneros, tipo e cor ou digitar outras tags. A busca retorna obras com pelo menos uma das tags selecionadas. Também aceita links diretos de obras.
+A versão 1.6.9 do Bakai está em teste. Abra os filtros para escolher gêneros, tipo e cor ou digitar outras tags. A busca retorna obras com pelo menos uma das tags selecionadas. Também aceita links diretos de obras.
 
 A atualização mantém o ID da fonte da [versão anterior](extensions/bakai/bakai-1.6.7.apk). Identifique o Bakai da 9s pelo selo no canto inferior direito. Para trocar a fonte de uma obra, faça um backup, abra a obra e escolha **⋮ → Migrar**. Selecione a mesma obra em **Bakai** e confira os dados antes de confirmar. Os downloads precisam ser refeitos. [Guia de migração](https://mihon.app/docs/guides/source-migration).
 
@@ -27,3 +28,5 @@ Crie uma pasta por extensão em `extensions/`. Use o modelo de `metadata.json` d
 ## Créditos
 
 Bakai deriva de [Keiyoushi](https://github.com/keiyoushi/extensions-source/tree/8ca05b73ada878e8619bd9ed342171bffda107f4/src/pt/bakai), sob [Apache 2.0](LICENSE). A adaptação altera a pesquisa, os filtros, o reconhecimento das páginas, o nome, o ícone, o pacote e a versão. Veja o [patch](extensions/bakai/alteracoes.patch). Projeto independente, sem vínculo oficial com Mihon ou Keiyoushi.
+
+Hanami Heaven (9s) usa o [código da Keiyoushi](https://github.com/keiyoushi/extensions-source/tree/8ca05b73ada878e8619bd9ed342171bffda107f4/src/pt/noindexscan) sob [Apache 2.0](LICENSE). Apenas a [configuração de identificação e versão](extensions/hanami/alteracoes.patch) mudou. A fonte é independente da original.
