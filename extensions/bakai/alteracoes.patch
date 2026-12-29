@@ -1,19 +1,21 @@
 diff --git a/src/pt/bakai/build.gradle.kts b/src/pt/bakai/build.gradle.kts
-index 8d1bf6ff..4d8bc098 100644
+index 8d1bf6ff..544d5430 100644
 --- a/src/pt/bakai/build.gradle.kts
 +++ b/src/pt/bakai/build.gradle.kts
-@@ -5,8 +5,9 @@ plugins {
- }
+@@ -6,10 +6,12 @@ plugins {
  
  keiyoushi {
--    name = "Bakai"
+     name = "Bakai"
 -    versionCode = 5
-+    name = "Bakai Teste"
 +    pkgName = "pt.bakaiteste"
-+    versionCode = 6
++    versionCode = 7
      contentWarning = ContentWarning.NSFW
  
      source {
++        id = 5805600590105902426L
+         lang = "pt-BR"
+         baseUrl = "https://bakai.org"
+     }
 diff --git a/src/pt/bakai/src/eu/kanade/tachiyomi/extension/pt/bakai/Bakai.kt b/src/pt/bakai/src/eu/kanade/tachiyomi/extension/pt/bakai/Bakai.kt
 index e0bded77..3f4f3f71 100644
 --- a/src/pt/bakai/src/eu/kanade/tachiyomi/extension/pt/bakai/Bakai.kt

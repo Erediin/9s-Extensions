@@ -1,6 +1,6 @@
 #Requires -Version 7.0
 $ErrorActionPreference = 'Stop'
-$base = 'https://raw.githubusercontent.com/Erediin/mihon-extensions/main'
+$base = 'https://raw.githubusercontent.com/Erediin/9s-Extensions/main'
 $packages = @{}
 $ids = @{}
 $entries = @(foreach ($file in (Get-ChildItem "$PSScriptRoot/extensions/*/metadata.json" | Sort-Object FullName)) {
@@ -18,10 +18,10 @@ $entries = @(foreach ($file in (Get-ChildItem "$PSScriptRoot/extensions/*/metada
     $entry
 })
 [ordered]@{
-    name='Meninin Extensions'
-    badgeLabel='MEN'
+    name='9s Extensions'
+    badgeLabel='9s'
     signingKey='db242098a854e519860ae537dff967a5984b740c744ebf6f5ae632014e8338cb'
-    contact=@{website='https://github.com/Erediin/mihon-extensions'; discord=$null}
+    contact=@{website='https://github.com/Erediin/9s-Extensions'; discord=$null}
     iconUrl=$null
     extensionList=@{extensions=$entries}
     extensionListUrl=$null
