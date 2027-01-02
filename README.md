@@ -16,6 +16,9 @@ https://raw.githubusercontent.com/Erediin/9s-Extensions/main/index.json
 | --- | --- | --- | --- |
 | [Bakai](extensions/bakai/bakai-1.6.9.apk) | Português do Brasil | Adulto | 1.6.9 |
 | [Hanami Heaven (9s)](extensions/hanami/hanami-1.6.77.apk) | Português do Brasil | Adulto | 1.6.77 |
+| [Hitomi](extensions/hitomi/hitomi-1.6.1.apk) | 25 idiomas e opção multilíngue | Adulto | 1.6.1 |
+
+A Hitomi preserva os 26 IDs da [extensão anterior da Yūzōnō](https://github.com/yuzono/tachiyomi-extensions/tree/14980cb6ae15db48d6d539e64fd621e1768fc37d/src/all/hitomi), de onde também vem o ícone. Faça um backup antes de trocar de extensão. Se os IDs coincidirem, abra uma obra salva para testar a leitura antes de migrar manualmente.
 
 A versão 1.6.9 do Bakai está em teste. Abra os filtros para escolher gêneros, tipo e cor ou digitar outras tags. A busca retorna obras com pelo menos uma das tags selecionadas. Também aceita links diretos de obras.
 
