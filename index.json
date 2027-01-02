@@ -3,8 +3,8 @@
   "badgeLabel": "9s",
   "signingKey": "db242098a854e519860ae537dff967a5984b740c744ebf6f5ae632014e8338cb",
   "contact": {
-    "discord": null,
-    "website": "https://github.com/Erediin/9s-Extensions"
+    "website": "https://github.com/Erediin/9s-Extensions",
+    "discord": null
   },
   "iconUrl": null,
   "extensionList": {
@@ -53,8 +53,8 @@
         "name": "Hitomi",
         "packageName": "eu.kanade.tachiyomi.extension.all.hitomi9s",
         "extensionLib": "1.6",
-        "versionCode": "106001",
-        "versionName": "1.6.1",
+        "versionCode": "106002",
+        "versionName": "1.6.2",
         "contentWarning": "CONTENT_WARNING_NSFW",
         "sources": [
           {
@@ -215,7 +215,7 @@
           }
         ],
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Erediin/9s-Extensions/main/extensions/hitomi/hitomi-1.6.1.apk",
+          "apkUrl": "https://raw.githubusercontent.com/Erediin/9s-Extensions/main/extensions/hitomi/hitomi-1.6.2.apk",
           "iconUrl": "https://raw.githubusercontent.com/Erediin/9s-Extensions/main/extensions/hitomi/icon.png"
         }
       }
